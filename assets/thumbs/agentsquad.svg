@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" width="720" height="210" font-family="'Segoe UI',system-ui,Arial,sans-serif">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef5fc"/><stop offset="1" stop-color="#e8f6ef"/></linearGradient>
+ <radialGradient id="g1" cx="0.9" cy="0.1" r="0.8"><stop offset="0" stop-color="#2e9e5b" stop-opacity="0.30"/><stop offset="1" stop-color="#2e9e5b" stop-opacity="0"/></radialGradient>
+ <radialGradient id="g2" cx="0.75" cy="1" r="0.7"><stop offset="0" stop-color="#2f88e0" stop-opacity="0.28"/><stop offset="1" stop-color="#2f88e0" stop-opacity="0"/></radialGradient>
+ <linearGradient id="mono" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e9e5b"/><stop offset="1" stop-color="#2f88e0"/></linearGradient>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#0f2a46" fill-opacity="0.06"/></pattern>
+ <filter id="blur"><feGaussianBlur stdDeviation="30"/></filter>
+</defs>
+<rect width="720" height="210" fill="url(#bg)"/>
+<rect width="720" height="210" fill="url(#dots)"/>
+<g filter="url(#blur)"><circle cx="150" cy="30" r="150" fill="url(#g1)"/><circle cx="600" cy="210" r="160" fill="url(#g2)"/></g>
+<rect x="44" y="92" width="46" height="6" rx="3" fill="url(#mono)"/>
+<text x="690" y="182" font-size="210" font-weight="800" fill="url(#mono)" fill-opacity="0.9" letter-spacing="-6" text-anchor="end">AS</text>
+</svg>

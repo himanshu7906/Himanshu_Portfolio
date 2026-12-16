@@ -489,11 +489,18 @@
       if (task.frame) { task.frame.node.remove(); task.frame = null; }
     };
 
-    // Cursors build only while the reader is scrolling down.
-    let scrollDownUntil = 0, lastSY = view.scrollY || 0;
-    const onScrollDir = () => { const y = view.scrollY || 0; if (y > lastSY + 1) scrollDownUntil = (view.performance || performance).now() + 180; lastSY = y; };
+    // Cursors build while the reader is going down the page: scrolling down turns
+    // building on and it stays on (so the crew finishes the content in view even if
+    // you pause); scrolling up turns it off, so nothing builds on the way back up.
+    let allowBuild = false, revealUp = false, lastSY = view.scrollY || 0;
+    const onScrollDir = () => {
+      const y = view.scrollY || 0;
+      if (y > lastSY + 1) { allowBuild = true; revealUp = false; }
+      else if (y < lastSY - 1) { allowBuild = false; revealUp = true; }
+      lastSY = y;
+    };
     view.addEventListener('scroll', onScrollDir, { passive: true });
-    const buildingAllowed = now => !downOnly || now < scrollDownUntil;
+    const buildingAllowed = () => !downOnly || allowBuild;
 
     const assign = now => {
       const idle = agents.filter(a => !a.task).sort((a, b) => a.idleSince - b.idleSince);
@@ -667,8 +674,8 @@
         // Once the first screen is up, parts reached by scrolling are built at a brisker pace.
         if (!boosted && firstScreen.every(x => x.state === 'done')) { boosted = true; pace = s.pace * T.SCROLL_PACE_BOOST; }
 
-        if (buildingAllowed(t)) assign(t);
-        else { let due; while ((due = nextTask())) instantReveal(due); } // not scrolling down: reveal without cursors
+        if (buildingAllowed()) assign(t);
+        else if (revealUp) { let due; while ((due = nextTask())) instantReveal(due); } // going up: reveal without cursors
         const omega = 2 * Math.PI * T.SPRING_HZ * Math.sqrt(Math.min(pace, T.SPRING_PACE_CAP));
         const pressMs = T.PRESS_MS / pace;
         const travelMax = T.TRAVEL_MAX_MS / Math.sqrt(pace);

@@ -377,6 +377,7 @@
     const s = root.CursorCrewConfig.normalize(rawSettings);
     const downOnly = !rawSettings || rawSettings.downOnly !== false;   // build only while scrolling down
     const skipFirst = !rawSettings || rawSettings.skipFirst !== false; // first screen appears without animation
+    const recur = !rawSettings || rawSettings.recur !== false;         // re-animate a piece each time it is scrolled to again
     if (!doc.body || typeof doc.body.animate !== 'function') return { ok: false, reason: 'This page cannot be animated.' };
 
     const units = collect(doc, s.scope);
@@ -391,6 +392,18 @@
 
     const clipAnim = (el, clip) => el.animate([{ clipPath: clip }, { clipPath: clip }], { duration: 1, fill: 'forwards' });
     const setClip = (anim, clip) => anim.effect.setKeyframes([{ clipPath: clip }, { clipPath: clip }]);
+
+    // Put a finished piece back to "to build" and hide it again, so it re-animates
+    // the next time it is scrolled into view.
+    const resetTask = task => {
+      task.clips.forEach(c => c.anim.cancel());
+      task.clips = [];
+      task.typing = null;
+      task.geo = null;
+      task.state = 'todo';
+      task.els.forEach(el => { if (el.isConnected) hold(el); });
+      if (task.frame) { task.frame.node.remove(); task.frame = null; }
+    };
 
     const host = doc.createElement('div');
     host.setAttribute(T.HOST_ATTR, '');
@@ -431,6 +444,7 @@
           if (entry.isIntersecting) visible.add(entry.target);
           else visible.delete(entry.target);
           t.inView = t.els.some(el => visible.has(el));
+          if (recur && !t.inView && t.state === 'done') resetTask(t); // left the view: let it build again next time
         }
       });
       owner.forEach((_, el) => io.observe(el));

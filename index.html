@@ -790,15 +790,15 @@ header.nav.scrolled .nav-inner{box-shadow:0 10px 30px rgba(0,0,0,.28)}
 </div>
 
 <!-- Cursor Crew — embedded engine (your extension) -->
-<script src="assets/cursor-crew/defaults.js?v=4"></script>
-<script src="assets/cursor-crew/crew.js?v=4"></script>
+<script src="assets/cursor-crew/defaults.js?v=5"></script>
+<script src="assets/cursor-crew/crew.js?v=5"></script>
 <script>
 (function(){
   var CFG = window.CursorCrewConfig, KEY = "ccPortfolioSettings";
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY) || "{}"); }catch(e){ return {}; } }
   function save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
   var settings = CFG ? CFG.normalize(Object.assign({ scope:"scroll", after:"fade", pace:2.5 }, load())) : null;
-  function play(){ try{ if(window.__cc && window.CursorCrew && settings) window.CursorCrew.play(Object.assign({ downOnly:true, skipFirst:true }, settings)); }catch(e){} }
+  function play(){ try{ if(window.__cc && window.CursorCrew && settings) window.CursorCrew.play(Object.assign({ downOnly:true, skipFirst:true, recur:true }, settings)); }catch(e){} }
 
   play();                                                   // build on load with saved/default settings
   try{ document.documentElement.classList.remove("cc-arm"); }catch(e){}
